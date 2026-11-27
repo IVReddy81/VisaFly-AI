@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VisaFly AI - Smart Airfare & Visa Clearance Engine</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Flatpickr Visual Calendar -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <i data-lucide="plane" class="w-5 h-5 text-white transform -rotate-45"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-200 bg-clip-text text-transparent">VisaFly AI</span>
+            <span class="text-[10px] uppercase tracking-wider font-semibold bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/30">Official Sites</span>
+          </div>
+          <p class="text-xs text-slate-400">Intelligent Airfare & Visa Transit Clearance Engine</p>
+        </div>
+      </div>
+
+      <!-- System / Ollama Status Indicator -->
+      <div class="flex items-center space-x-4">
+        <div id="ollamaStatusBadge" class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700/60 text-xs">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="text-slate-300 font-medium">Ollama:</span>
+          <span id="ollamaModelName" class="text-emerald-400 font-mono">Connecting...</span>
+        </div>
+
+        <button id="openCopilotBtn" class="flex items-center space-x-1.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-md shadow-indigo-600/20 transition-all">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          <span>Visa AI Copilot</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Hero / Introduction -->
+    <div class="relative rounded-2xl overflow-hidden p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-500/20 shadow-2xl">
+      <div class="absolute -right-20 -top-20 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 max-w-3xl">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
+          Compare Official Air Fares with <span class="bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">Automatic Visa & Transit Clearance</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          Never get denied boarding again. VisaFly pairs your nationality and held visas (such as <span class="text-amber-300 font-medium">US B1/B2</span>, <span class="text-blue-300 font-medium">Schengen</span>, <span class="text-emerald-300 font-medium">Mexico FM3</span>, <span class="text-purple-300 font-medium">UK Visitor</span>) with official airline route data. Local <span class="text-indigo-400 font-semibold">Ollama AI</span> audits layovers, TWOV exemptions, and direct airline pricing in real time.
+        </p>
+      </div>
+    </div>
+
+    <!-- Step 1: Passenger Visa Profile Configuration -->
+    <section class="bg-slate-900/90 rounded-2xl border border-slate-800 p-6 shadow-xl space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-800 gap-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-sm">1</div>
+          <div>
+            <h2 class="font-bold text-white text-base">Traveler Passport & Visa Portfolio</h2>
+            <p class="text-xs text-slate-400">Select your citizenship and all valid visas or residence permits you currently hold.</p>
+          </div>
+        </div>
+        <div class="text-xs text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-md border border-indigo-500/20 flex items-center space-x-1.5 self-start sm:self-auto">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span id="activeVisasCount">1 Visa Selected</span>
+        </div>
+      </div>
+
+      <!-- Passport & Nationality -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+            Passport / Citizenship Country
+          </label>
+          <div class="relative">
+            <select id="passengerNationality" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer">
+              <option value="IND" selected>🇮🇳 India (Indian Passport)</option>
+              <option value="MEX">🇲🇽 Mexico (Mexican Passport)</option>
+              <option value="CHN">🇨🇳 China (Chinese Passport)</option>
+              <option value="PHL">🇵🇭 Philippines (Philippine Passport)</option>
+              <option value="NGA">🇳🇬 Nigeria (Nigerian Passport)</option>
+              <option value="COL">🇨🇴 Colombia (Colombian Passport)</option>
+              <option value="USA">🇺🇸 United States (US Citizen)</option>
+              <option value="GBR">🇬🇧 United Kingdom (British Citizen)</option>
+              <option value="CAN">🇨🇦 Canada (Canadian Citizen)</option>
+              <option value="DEU">🇩🇪 Germany (EU Passport)</option>
+              <option value="BRA">🇧🇷 Brazil (Brazilian Passport)</option>
+              <option value="ARE">🇦🇪 United Arab Emirates</option>
+            </select>
+            <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-slate-400">
+              <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Held Visas Multi-Selection -->
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+            Currently Held Valid Visas / Resident Permits (Select all that apply)
+          </label>
+          <div id="visasContainer" class="flex flex-wrap gap-2">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Flight Search & Filters -->
+    <section class="bg-slate-900/90 rounded-2xl border border-slate-800 p-6 shadow-xl space-y-5">
+      <div class="flex items-center space-x-3 pb-3 border-b border-slate-800">
+        <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-sm">2</div>
+        <div>
+          <h2 class="font-bold text-white text-base">Search Official Air Fares</h2>
+          <p class="text-xs text-slate-400">Compare real-time routes across Emirates, Qatar, Lufthansa, BA, Air France, United, and more.</p>
+        </div>
+      </div>
+
+      <!-- Quick Popular Routes -->
+      <div class="flex items-center space-x-2 overflow-x-auto pb-1 text-xs">
+        <span class="text-slate-400 font-medium whitespace-nowrap flex items-center">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400 mr-1"></i> Popular Routes:
+        </span>
+        <button class="quick-route-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition" data-from="DEL" data-to="JFK">
+          🇮🇳 DEL ➔ 🇺🇸 JFK
+        </button>
+        <button class="quick-route-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition" data-from="BOM" data-to="YYZ">
+          🇮🇳 BOM ➔ 🇨🇦 YYZ
+        </button>
+        <button class="quick-route-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition" data-from="MEX" data-to="CDG">
+          🇲🇽 MEX ➔ 🇫🇷 CDG
+        </button>
+        <button class="quick-route-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition" data-from="SIN" data-to="SFO">
+          🇸🇬 SIN ➔ 🇺🇸 SFO
+        </button>
+        <button class="quick-route-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition" data-from="DXB" data-to="MEX">
+          🇦🇪 DXB ➔ 🇲🇽 MEX
+        </button>
+      </div>
+
+      <!-- Refined Search Panel -->
+      <form id="flightSearchForm" class="space-y-4">
+        <!-- Trip Type Selection -->
+        <div class="flex flex-wrap items-center justify-between pb-1 gap-2">
+          <div class="inline-flex p-1 bg-slate-950 border border-slate-800 rounded-xl space-x-1 text-xs font-semibold shadow-inner">
+            <button type="button" id="tripTypeOneWayBtn" class="trip-type-btn active px-3.5 py-1.5 rounded-lg text-white bg-indigo-600 transition flex items-center space-x-1.5 cursor-pointer">
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              <span>One-way</span>
+            </button>
+            <button type="button" id="tripTypeRoundTripBtn" class="trip-type-btn px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center space-x-1.5 cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Round Trip</span>
+            </button>
+          </div>
+          <div class="flex items-center space-x-2 text-xs">
+            <span id="tripTypeBadge" class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-indigo-950/40 border border-indigo-800/40 text-indigo-300">
+              One-Way Flight Search
+            </span>
+            <input type="hidden" id="tripTypeInput" value="one_way">
+          </div>
+        </div>
+
+        <!-- Row 1: Source & Destination with Search Filters & Swap -->
+        <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
+          <!-- Departure Airport (5 cols) -->
+          <div class="md:col-span-5 relative">
+            <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center justify-between">
+              <span class="flex items-center"><i data-lucide="plane-takeoff" class="w-3.5 h-3.5 text-indigo-400 mr-1.5"></i> Departure Location</span>
+              <span class="text-[10px] text-slate-500">Filter by city, code, country</span>
+            </label>
+            <div id="originTrigger" class="airport-trigger w-full bg-slate-950 border border-slate-700 hover:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-sm cursor-pointer flex items-center justify-between transition group shadow-inner">
+              <div class="flex items-center space-x-2.5 overflow-hidden">
+                <span id="originFlag" class="text-lg">🇲🇽</span>
+                <span id="originCode" class="font-bold text-white bg-indigo-900/60 border border-indigo-700/60 px-2 py-0.5 rounded text-xs font-mono">MEX</span>
+                <span id="originCity" class="text-slate-200 font-medium truncate">Mexico City (Benito Juárez)</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-hover:text-indigo-400 transition"></i>
+            </div>
+
+            <!-- Searchable Dropdown Popup -->
+            <div id="originDropdown" class="airport-dropdown hidden absolute top-full left-0 right-0 mt-2 z-50 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-3 space-y-2 max-h-80 overflow-hidden flex flex-col">
+              <div class="relative">
+                <input type="text" id="originSearchInput" placeholder="Search 120+ airports (e.g. MEX, Paris, HYD, India)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5"></i>
+              </div>
+              <div id="originList" class="overflow-y-auto flex-1 space-y-1 text-xs max-h-60 pr-1">
+                <!-- Airport items populated by app.js -->
+              </div>
+            </div>
+            <input type="hidden" id="originInput" value="MEX">
+          </div>
+
+          <!-- Swap Button (1 col) -->
+          <div class="md:col-span-1 flex items-center justify-center pt-5">
+            <button type="button" id="swapAirportsBtn" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-500 text-slate-300 hover:text-white flex items-center justify-center transition shadow group" title="Swap Origin and Destination">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 transform group-hover:rotate-180 transition-transform duration-300"></i>
+            </button>
+          </div>
+
+          <!-- Destination Airport (5 cols) -->
+          <div class="md:col-span-5 relative">
+            <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center justify-between">
+              <span class="flex items-center"><i data-lucide="plane-landing" class="w-3.5 h-3.5 text-indigo-400 mr-1.5"></i> Destination Location</span>
+              <span class="text-[10px] text-slate-500">Filter by city, code, country</span>
+            </label>
+            <div id="destTrigger" class="airport-trigger w-full bg-slate-950 border border-slate-700 hover:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-sm cursor-pointer flex items-center justify-between transition group shadow-inner">
+              <div class="flex items-center space-x-2.5 overflow-hidden">
+                <span id="destFlag" class="text-lg">🇮🇳</span>
+                <span id="destCode" class="font-bold text-white bg-indigo-900/60 border border-indigo-700/60 px-2 py-0.5 rounded text-xs font-mono">HYD</span>
+                <span id="destCity" class="text-slate-200 font-medium truncate">Hyderabad (Rajiv Gandhi)</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-hover:text-indigo-400 transition"></i>
+            </div>
+
+            <!-- Searchable Dropdown Popup -->
+            <div id="destDropdown" class="airport-dropdown hidden absolute top-full left-0 right-0 mt-2 z-50 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-3 space-y-2 max-h-80 overflow-hidden flex flex-col">
+              <div class="relative">
+                <input type="text" id="destSearchInput" placeholder="Search 120+ airports (e.g. HYD, London, Tokyo)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5"></i>
+              </div>
+              <div id="destList" class="overflow-y-auto flex-1 space-y-1 text-xs max-h-60 pr-1">
+                <!-- Airport items populated by app.js -->
+              </div>
+            </div>
+            <input type="hidden" id="destinationInput" value="HYD">
+          </div>
+        </div>
+
+        <!-- Row 2: Travel Dates + Cabin Class + Currency + Submit -->
+        <div id="searchParamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 pt-1">
+          <!-- Outbound Date (Departure) -->
+          <div id="departureDateCol" class="lg:col-span-3 relative">
+            <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-400 mr-1.5"></i> Outbound Date
+            </label>
+            <div class="relative cursor-pointer">
+              <input type="text" id="departureDateInput" placeholder="Select Outbound Date" class="w-full bg-slate-950 border border-slate-700 hover:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-inner">
+              <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-indigo-400">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Return Date (for Round Trip) -->
+          <div id="returnDateCol" class="hidden lg:col-span-3 relative">
+            <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center">
+              <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-teal-400 mr-1.5"></i> Return Date
+            </label>
+            <div class="relative cursor-pointer">
+              <input type="text" id="returnDateInput" placeholder="Select Return Date" class="w-full bg-slate-950 border border-slate-700 hover:border-teal-500 rounded-xl px-3.5 py-2.5 text-sm text-white font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer shadow-inner">
+              <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-teal-400">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cabin Class -->
+          <div id="cabinClassCol" class="lg:col-span-3">
+            <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center">
+              <i data-lucide="armchair" class="w-3.5 h-3.5 text-indigo-400 mr-1.5"></i> Cabin Class
+            </label>
+            <select id="cabinClassInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer">
+              <option value="economy" selected>Economy Class</option>
+              <option value="premium_economy">Premium Economy</option>
+              <option value="business">Business Class</option>
+            </select>
+          </div>
+
+          <!-- Currency Selector -->
+          <div id="currencyCol" class="lg:col-span-3">
+            <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center">
+              <i data-lucide="coins" class="w-3.5 h-3.5 text-emerald-400 mr-1.5"></i> Fare Currency
+            </label>
+            <select id="currencyInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-emerald-400 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer">
+              <option value="MXN" selected>🇲🇽 MXN (Mex$ - Mexican Peso)</option>
+              <option value="USD">💵 USD ($ - US Dollar)</option>
+              <option value="EUR">💶 EUR (€ - Euro)</option>
+              <option value="GBP">💷 GBP (£ - British Pound)</option>
+              <option value="INR">🇮🇳 INR (₹ - Indian Rupee)</option>
+              <option value="CAD">🇨🇦 CAD (CA$ - Canadian Dollar)</option>
+              <option value="AED">🇦🇪 AED (Dirham - UAE)</option>
+              <option value="AUD">🇦🇺 AUD (A$ - Australian Dollar)</option>
+              <option value="JPY">🇯🇵 JPY (¥ - Japanese Yen)</option>
+              <option value="SGD">🇸🇬 SGD (S$ - Singapore Dollar)</option>
+            </select>
+          </div>
+
+          <!-- Search CTA Button -->
+          <div id="searchSubmitCol" class="lg:col-span-3 flex items-end">
+            <button type="submit" id="searchSubmitBtn" class="w-full h-[42px] bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-indigo-600/30 flex items-center justify-center space-x-2 transition-all">
+              <i data-lucide="search" class="w-4 h-4"></i>
+              <span>Search Flights & Verify</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Safety & Filter Toggles -->
+      <div class="flex flex-wrap items-center justify-between pt-2 text-xs border-t border-slate-800/80 gap-3">
+        <label class="flex items-center space-x-2 cursor-pointer select-none">
+          <input type="checkbox" id="onlyClearedToggle" class="w-4 h-4 text-indigo-600 bg-slate-950 border-slate-700 rounded focus:ring-indigo-500 focus:ring-offset-slate-900 cursor-pointer">
+          <span class="text-slate-200 font-medium flex items-center">
+            <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400 mr-1.5"></i>
+            Only show flights cleared by my visas (Hide routes requiring transit visas)
+          </span>
+        </label>
+
+        <div class="text-slate-400 flex items-center space-x-2">
+          <span>Sort By:</span>
+          <select id="sortOption" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 focus:outline-none text-xs">
+            <option value="recommended">Best Balance (Visa First)</option>
+            <option value="cheapest">Lowest Official Fare</option>
+            <option value="fastest">Shortest Travel Duration</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Flight Results & Visa Evaluations -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center">
+            <span>Available Flights Across Official Airline Portals</span>
+            <span id="resultsCountBadge" class="ml-2.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-indigo-400 border border-slate-700">0 found</span>
+          </h2>
+          <p id="searchRouteMeta" class="text-xs text-slate-400">Loading flight routes...</p>
+        </div>
+
+        <!-- Filter tabs -->
+        <div class="flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-800 text-xs">
+          <button class="filter-tab-btn active px-3 py-1.5 rounded-lg font-medium text-slate-200 transition" data-filter="all">All Routes</button>
+          <button class="filter-tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition" data-filter="cleared">✅ Visa Cleared</button>
+          <button class="filter-tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition" data-filter="exempt">🔹 Visa Exemptions</button>
+          <button class="filter-tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition" data-filter="warning">⚠️ Visa Needed</button>
+        </div>
+      </div>
+
+      <!-- Lowest Fare by Day Trend Matrix (Official Airline Portals) -->
+      <div id="fareTrendContainer" class="bg-slate-900/90 rounded-2xl border border-slate-800 p-4 shadow-lg space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-200 flex items-center">
+            <i data-lucide="trending-down" class="w-4 h-4 text-emerald-400 mr-1.5"></i>
+            Lowest Available Fares Across All Airlines by Day
+          </span>
+          <span class="text-[11px] text-slate-400">Click any date to compare & book</span>
+        </div>
+        <div id="fareTrendStrip" class="flex items-center space-x-2 overflow-x-auto pb-1 pt-0.5">
+          <!-- Populated dynamically with date cards + lowest fares -->
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingIndicator" class="hidden py-16 flex flex-col items-center justify-center space-y-4 text-center">
+        <div class="w-12 h-12 rounded-full border-4 border-indigo-500/20 border-t-indigo-500 animate-spin"></div>
+        <p class="text-slate-300 font-medium text-sm">Searching official airline booking systems & auditing transit visas with Ollama...</p>
+        <p class="text-xs text-slate-500">Checking US B1/B2, Schengen ATV, UK DATV, and Mexico transit rules...</p>
+      </div>
+
+      <!-- Live Fare Status Bar -->
+      <div id="liveFareBar" class="hidden text-center py-2 px-4 bg-slate-900/80 border border-slate-700/60 rounded-xl text-xs font-medium"></div>
+
+      <!-- Flights Cards Container -->
+      <div id="flightsContainer" class="space-y-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- Official Airline Websites Benefits Guide -->
+    <section class="bg-gradient-to-r from-slate-900 via-indigo-950/20 to-slate-900 border border-slate-800 rounded-2xl p-6">
+      <h3 class="font-bold text-white text-sm mb-3 flex items-center">
+        <i data-lucide="award" class="w-4 h-4 text-amber-400 mr-2"></i>
+        Why Book Directly on Official Airline Portals?
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-300">
+        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+          <span class="font-semibold text-emerald-400 block mb-1">🛡️ Official Visa Denied Guarantee</span>
+          Direct bookings provide full refund or free rebooking if visa documentation issues occur, whereas third-party OTAs frequently charge heavy cancellation fees.
+        </div>
+        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+          <span class="font-semibold text-cyan-400 block mb-1">⏱️ Risk-Free 24h Price Lock</span>
+          Official portals (Emirates, Qatar, Lufthansa, United) grant a complimentary 24-hour cooling-off cancellation window with zero penalties.
+        </div>
+        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+          <span class="font-semibold text-indigo-400 block mb-1">🧳 Guaranteed Checked Baggage Transfer</span>
+          Official single-ticket interline connections guarantee your checked luggage is transferred sterilely through layovers without requiring re-check or country entry.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      VisaFly AI • Powered by local Ollama (<span id="footerModel">qwen2.5:7b</span>) • Direct official airline fare intelligence • Always confirm transit policies with operating carriers.
+    </div>
+  </footer>
+
+  <!-- Ollama Live Copilot Chat Drawer / Modal -->
+  <div id="copilotModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-end p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col h-[650px] overflow-hidden">
+      <!-- Chat Header -->
+      <div class="px-5 py-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600/30 border border-indigo-500/40 text-indigo-400 flex items-center justify-center">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm">VisaFly AI Copilot</h3>
+            <p class="text-[11px] text-emerald-400 font-medium">Running on local Ollama (qwen2.5:7b)</p>
+          </div>
+        </div>
+        <button id="closeCopilotBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Quick prompts -->
+      <div class="px-4 py-2 bg-slate-950/40 border-b border-slate-800/60 flex items-center space-x-1.5 overflow-x-auto text-[11px]">
+        <button class="quick-copilot-prompt px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+          Can I transit London with US B1/B2?
+        </button>
+        <button class="quick-copilot-prompt px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+          Do I need a US visa to transit JFK?
+        </button>
+        <button class="quick-copilot-prompt px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+          How does Mexico FM3 help transit?
+        </button>
+      </div>
+
+      <!-- Messages Body -->
+      <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 text-sm">
+        <div class="flex items-start space-x-2.5">
+          <div class="w-7 h-7 rounded-lg bg-indigo-600/40 text-indigo-300 flex items-center justify-center flex-shrink-0 text-xs">
+            🤖
+          </div>
+          <div class="bg-slate-800/90 text-slate-200 p-3 rounded-2xl rounded-tl-none border border-slate-700 text-xs leading-relaxed max-w-[85%]">
+            Hello! I am your <strong>VisaFly AI Immigration & Airfare Specialist</strong> running locally via Ollama.
+            <br><br>
+            I analyze transit visa exemptions (US B1/B2, Schengen ATV, UK DATV, Mexico FM3), layover rules, and official airline fare pricing. How can I assist your journey today?
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Bar -->
+      <form id="chatForm" class="p-3 border-t border-slate-800 bg-slate-950 flex items-center space-x-2">
+        <input type="text" id="chatInput" placeholder="Ask about transit visas, exemptions, layovers..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <button type="submit" id="chatSendBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white p-2 rounded-xl transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Deep Audit Details Modal -->
+  <div id="auditModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-6 py-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+            <i data-lucide="scale" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm" id="auditModalTitle">Ollama AI Regulatory Visa Audit</h3>
+            <p class="text-xs text-slate-400" id="auditModalSubtitle">Detailed legal breakdown</p>
+          </div>
+        </div>
+        <button id="closeAuditModalBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-xs leading-relaxed text-slate-300" id="auditModalBody">
+        <!-- Injected dynamically -->
+      </div>
+
+      <div class="px-6 py-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between">
+        <span class="text-[11px] text-slate-500">Generated locally via Ollama with zero cloud telemetry.</span>
+        <div class="flex items-center space-x-2">
+          <button id="printAuditBtn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 text-xs font-medium transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Print Travel Dossier</span>
+          </button>
+          <button id="closeAuditModalBtnBottom" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

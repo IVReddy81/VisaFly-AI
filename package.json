@@ -1,0 +1,29 @@
+{
+  "name": "visafly-ai",
+  "version": "1.0.0",
+  "description": "Intelligent Airfare Search & Visa Transit Clearance Engine powered by local Ollama AI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --check server.js && node --check flightService.js && node --check visaRules.js && node --check ollamaService.js && node --check scraperService.js && node --check public/app.js"
+  },
+  "keywords": [
+    "airfare",
+    "flight-search",
+    "visa-transit",
+    "ollama",
+    "travel-ai",
+    "schengen-atv",
+    "puppeteer"
+  ],
+  "author": "IVReddy81",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "node-cache": "^5.1.2",
+    "puppeteer-core": "^25.18.1"
+  }
+}
